@@ -27,59 +27,79 @@ async def ping(ctx):
 async def on_ready():
     print(f"✅ Maradona Bot conectado como {bot.user}")
 
+
 @bot.event
 async def on_member_join(member):
-    members_count = member.guild.member_count
+    role_name = "Usuario"  # Cambiar por el nombre del rol que quieras asignar
+    role = discord.utils.get(member.guild.roles, name=role_name)
+
+    if role is None:
+        print(f'No encontré el rol "{role_name}"')
+        return
+
+    try:
+        await member.add_roles(role)
+        print(f'Asignado el rol "{role.name}" a {member.name}')
+    except Exception as e:
+        print("Error asignando el rol:", e)
+     
     channel = bot.get_channel(WELCOME_CHANNEL_ID)
     if channel is None:
         return
 
-    background = Image.open("fondo-welcome.png").convert("RGBA")
-    draw = ImageDraw.Draw(background)
-    font = ImageFont.truetype("./GraffitiXenoa-Regular.otf", 75)
-    font_subtitle = ImageFont.truetype("./GraffitiXenoa-Regular.otf", 60)
+    members_count = member.guild.member_count
 
-    # esto descarga el avatar del usuario
+    # --- Cargar recursos ---
+    background = Image.open("fondo-welcome.png").convert("RGBA")
+    W, H = background.size
+
+    font_title = ImageFont.truetype("./GraffitiXenoa-Regular.otf", 75)
+    font_sub = ImageFont.truetype("./GraffitiXenoa-Regular.otf", 60)
+    draw = ImageDraw.Draw(background)
+
+    # --- Descargar avatar de forma segura ---
+    avatar_url = member.avatar.url if member.avatar else member.default_avatar.url
+
     async with aiohttp.ClientSession() as session:
-        async with session.get(member.avatar.url) as resp:
+        async with session.get(avatar_url) as resp:
             avatar_bytes = await resp.read()
 
     avatar = Image.open(io.BytesIO(avatar_bytes)).convert("RGBA")
     avatar = avatar.resize((500, 500))
 
-    # Crea una máscara circular
+    # --- Crear máscara circular ---
     mask = Image.new("L", avatar.size, 0)
-    draw_mask = ImageDraw.Draw(mask)
-    draw_mask.ellipse((0, 0, avatar.size[0], avatar.size[1]), fill=255)
-    
-    # Aplica la máscara al avatar
+    ImageDraw.Draw(mask).ellipse((0, 0, *avatar.size), fill=255)
     avatar.putalpha(mask)
 
-    W, H = background.size
+    # --- Posicionar avatar ---
+    avatar_x = (W - avatar.width) // 2
+    avatar_y = (H - avatar.height) // 2
+    background.paste(avatar, (avatar_x, avatar_y), avatar)
 
-    avatar_w, avatar_h = avatar.size
-    
-    avatar_x = (W - avatar_w) // 2
-    avatar_y = (H - avatar_h) // 2
-    avatar_pos = (avatar_x, avatar_y)
-    
-    background.paste(avatar, avatar_pos, avatar)
-
-    # le cambie en mns de bienvenida
+    # --- Escribir textos ---
     text = f"¡Bienvenid@ al potrero {member.name}!"
     text_member = f"Ahora somos {members_count} miembros!"
-    bbox = draw.textbbox((0, 0), text, font=font)
+
+    # -------- Título --------
+    bbox = draw.textbbox((0, 0), text, font=font_title)
     text_w, text_h = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    draw.text(((W - text_w) / 2, H - text_h - 140),
+              text, font=font_title, fill="black")
 
-    draw.text(((W - text_w) / 2, H - text_h - 140), text, font=font, fill="black")
-    draw.text(((W - text_w) / 1, H - text_h - 40), text_member, font=font_subtitle, fill=(60, 60, 60))
+    # -------- Subtítulo --------
+    bbox2 = draw.textbbox((0, 0), text_member, font=font_sub)
+    sub_w, sub_h = bbox2[2] - bbox2[0], bbox2[3] - bbox2[1]
+    draw.text(((W - sub_w) / 2, H - sub_h - 40),
+              text_member, font=font_sub, fill=(60, 60, 60))
 
+    # --- Enviar imagen ---
     with io.BytesIO() as image_binary:
-        background.save(image_binary, 'PNG')
+        background.save(image_binary, "PNG")
         image_binary.seek(0)
         await channel.send(
-            content=f"¡Bienvenido/a {member.mention}!",
-            file=discord.File(fp=image_binary, filename='bienvenida.png')
+            content=f"¡Bienvenido/a {member.mention}! 🎉",
+            file=discord.File(image_binary, "bienvenida.png")
         )
 
 bot.run(TOKEN)
