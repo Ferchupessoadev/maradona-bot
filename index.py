@@ -34,7 +34,7 @@ async def on_member_remove(member):
     if channel:
         embed = discord.Embed(
             title="Miembro abandonado",
-            description=f"{member.mention} ha abandonado el servidor.",
+            description=f"{member.name} ha abandonado el servidor.",
             color=discord.Color.red()
         )
         embed.set_thumbnail(url=avatar_url)
