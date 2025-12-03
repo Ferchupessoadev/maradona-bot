@@ -30,8 +30,15 @@ async def on_ready():
 @bot.event
 async def on_member_remove(member):
     channel = bot.get_channel(int(config["ID_CHANNEL_REMOVE"]))
-        if channel:
-            await channel.send(f"{member} abandonó el servidor")
+    avatar_url = member.avatar.url if member.avatar else member.default_avatar.url
+    if channel:
+        embed = discord.Embed(
+            title="Miembro abandonado",
+            description=f"{member.mention} ha abandonado el servidor.",
+            color=discord.Color.red()
+        )
+        embed.set_thumbnail(url=avatar_url)
+        await channel.send(embed=embed)
 
 @bot.event
 async def on_member_join(member):
