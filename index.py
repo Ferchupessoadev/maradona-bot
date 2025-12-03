@@ -27,6 +27,11 @@ async def ping(ctx):
 async def on_ready():
     print(f"✅ Maradona Bot conectado como {bot.user}")
 
+@bot.event
+async def on_member_remove(member):
+    channel = bot.get_channel(int(config["ID_CHANNEL_REMOVE"]))
+        if channel:
+            await channel.send(f"{member} abandonó el servidor")
 
 @bot.event
 async def on_member_join(member):
