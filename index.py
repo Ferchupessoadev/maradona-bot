@@ -19,13 +19,16 @@ intents.members = True
 
 bot = commands.Bot(command_prefix="-", intents=intents)
 
+
 @bot.command(help="Muestra la latencia del bot")
 async def ping(ctx):
     await ctx.send(f":ping_pong: **pong**: Latencia `{round(bot.latency * 1000)}ms`")
 
+
 @bot.event
 async def on_ready():
     print(f"✅ Maradona Bot conectado como {bot.user}")
+
 
 @bot.event
 async def on_member_remove(member):
@@ -39,6 +42,7 @@ async def on_member_remove(member):
         )
         embed.set_thumbnail(url=avatar_url)
         await channel.send(embed=embed)
+
 
 @bot.event
 async def on_member_join(member):
@@ -54,7 +58,7 @@ async def on_member_join(member):
         print(f'Asignado el rol "{role.name}" a {member.name}')
     except Exception as e:
         print("Error asignando el rol:", e)
-     
+
     channel = bot.get_channel(WELCOME_CHANNEL_ID)
     if channel is None:
         return
@@ -90,8 +94,8 @@ async def on_member_join(member):
     background.paste(avatar, (avatar_x, avatar_y), avatar)
 
     # --- Escribir textos ---
-    text = f"¡Bienvenid@ al potrero {member.name}!"
-    text_member = f"Ahora somos {members_count} miembros!"
+    text = "¡Bienvenid@!"
+    text_member = f"{member.name}!"
 
     # -------- Título --------
     bbox = draw.textbbox((0, 0), text, font=font_title)
@@ -103,7 +107,7 @@ async def on_member_join(member):
     bbox2 = draw.textbbox((0, 0), text_member, font=font_sub)
     sub_w, sub_h = bbox2[2] - bbox2[0], bbox2[3] - bbox2[1]
     draw.text(((W - sub_w) / 2, H - sub_h - 40),
-              text_member, font=font_sub, fill=(60, 60, 60))
+              text_member, font=font_sub, fill=(40, 40, 40))
 
     # --- Enviar imagen ---
     with io.BytesIO() as image_binary:
