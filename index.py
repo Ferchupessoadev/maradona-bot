@@ -26,6 +26,7 @@ bot = commands.Bot(command_prefix="-", intents=intents,
 async def main():
     await load_commands(bot)
     await load_events(bot)
+    await bot.load_extension("src.tasks.stats_channels")
     await bot.start(TOKEN)
 
 
