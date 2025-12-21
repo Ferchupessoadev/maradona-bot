@@ -10,7 +10,7 @@ class StatsChannels(commands.Cog):
     def cog_unload(self):
         self.update_stats.cancel()
 
-    @tasks.loop(minutes=5)
+    @tasks.loop(seconds=30)
     async def update_stats(self):
         guild = self.bot.get_guild(1424233519118553090)
         if not guild:
