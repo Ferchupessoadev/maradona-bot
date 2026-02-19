@@ -24,10 +24,19 @@ class MemberJoinEvent(commands.Cog):
         if channel:
             embed = discord.Embed(
                 title="Miembro abandonado",
-                description=f"{member.name} ha abandonado el servidor.",
-                color=discord.Color.red()
+                description=(
+                    f"🚶‍♂️ **{member.display_name}** se fue del server.\n\n"
+                    f"Dijo *“ya vuelvo”* y no volvió más(como el padre de kevin).\n"
+                    f"Clásico.\n\n"
+                    f"⚽ El potrero sigue, los jugadores cambian."
+                ),
+                color=discord.Color.blue()
             )
-            embed.set_thumbnail(url=avatar_url)
+
+            embed.set_footer(
+                text="Potrero Street • Siempre hay lugar para volver", icon_url="https://cdn.discordapp.com/emojis/1473654188012601567.webp?size=96")
+
+            embed.set_image(url=avatar_url)
             await channel.send(embed=embed)
 
     @commands.Cog.listener()
@@ -52,7 +61,8 @@ class MemberJoinEvent(commands.Cog):
         background = Image.open("fondo-welcome.png").convert("RGBA")
         W, H = background.size
 
-        font_title = ImageFont.truetype("./FiraCodeNerdFont-Regular.ttf", 50)
+        font_title = ImageFont.truetype(
+            "./FiraCodeNerdFont-Regular.ttf", 50)
         font_sub = ImageFont.truetype("./FiraCodeNerdFont-Regular.ttf", 35)
         draw = ImageDraw.Draw(background)
 
@@ -89,7 +99,7 @@ class MemberJoinEvent(commands.Cog):
 
         # --- Escribir textos ---
         text = "¡Bienvenid@!"
-        text_member = f"{member.name}!"
+        text_member = f"{member.display_name}!"
 
         # -------- Título --------
         bbox = draw.textbbox((0, 0), text, font=font_title)
@@ -103,13 +113,36 @@ class MemberJoinEvent(commands.Cog):
         draw.text(((W - sub_w) / 2, H - sub_h - 80),
                   text_member, font=font_sub, fill="#ffffff")
 
-        # --- Enviar imagen ---
         with io.BytesIO() as image_binary:
             background.save(image_binary, "PNG")
             image_binary.seek(0)
+
+            file = discord.File(image_binary, filename="bienvenida.png")
+
+            content_embed = (
+                f"👋 ¡Bienvenid@ {member.mention} a **Potrero Street**!\n\n"
+                "📜 Primero lo primero lee las: <#1433142732985073928>\n\n"
+                "⛔ Si vienes a apelar tu lado humano <#1447839185691218051>\n"
+                "⚠️ Sino queda de otra <#1473373306932691169>\n\n"
+                "💡 ¿Tenés ideas? Tiralas en <#1432943018066837545>\n"
+                "💎 Si querés comprar VIP y apoyar el proyecto, mirá <#1447389280782782465>\n"
+            )
+
+            embed = discord.Embed(
+                description=content_embed,
+                color=discord.Color.blue()
+            )
+
+            embed.set_footer(
+                text="Potrero Street • Comunidad oficial",
+                icon_url="https://cdn.discordapp.com/emojis/1473654188012601567.webp?size=96")
+
+            embed.set_image(url="attachment://bienvenida.png")
+
             await channel.send(
-                content=f"¡Bienvenido/a {member.mention}! 🎉",
-                file=discord.File(image_binary, "bienvenida.png")
+                content=f"👋 ¡Hola {member.mention}!",
+                embed=embed,
+                file=file
             )
 
 
