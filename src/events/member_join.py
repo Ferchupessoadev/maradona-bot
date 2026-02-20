@@ -9,9 +9,12 @@ from dotenv import dotenv_values
 config = dotenv_values(".env")
 
 
-class MemberJoinEvent(commands.Cog):
+class MemberJoinLeaveEvent:
     def __init__(self, bot):
         self.bot = bot  # <- Instancia de bot disponible en self.bot
+        bot.add_listener(self.on_ready)
+        bot.add_listener(self.on_member_join)
+        bot.add_listener(self.on_member_remove)
 
     @commands.Cog.listener()
     async def on_ready(self):
@@ -146,5 +149,5 @@ class MemberJoinEvent(commands.Cog):
             )
 
 
-async def setup(bot):
-    await bot.add_cog(MemberJoinEvent(bot))
+def setup(bot):
+    MemberJoinLeaveEvent(bot)

@@ -10,7 +10,7 @@ class HelpCommand(commands.HelpCommand):
 
         for cog, commands in mapping.items():
             if cog:
-                help_message += f"\n**{cog.qualified_name}**:\n"
+                help_message += f"\n**{cog.qualified_name}**\n"
             for command in commands:
                 help_message += f"`-{command.name}` - {command.help}\n"
 
