@@ -44,7 +44,7 @@ class MemberJoinLeaveEvent:
 
     @commands.Cog.listener()
     async def on_member_join(self, member):
-        role_name = "Usuarios"
+        role_name = "👤 Usuarios"
         role = discord.utils.get(member.guild.roles, name=role_name)
 
         if role is None:
