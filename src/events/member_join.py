@@ -125,7 +125,7 @@ class MemberJoinLeaveEvent:
             content_embed = (
                 f"👋 ¡Bienvenid@ {member.mention} a **Potrero Street**!\n\n"
                 "📜 Primero lo primero lee las: <#1433142732985073928>\n\n"
-                "⛔ Si vienes a apelar tu lado humano <#1447839185691218051>\n"
+                "⛔ Si vienes a apelar tu lado humano <#1521318872039555195>\n"
                 "⚠️ Sino queda de otra <#1473373306932691169>\n\n"
                 "💡 ¿Tenés ideas? Tiralas en <#1432943018066837545>\n"
                 "💎 Si querés comprar VIP y apoyar el proyecto, mirá <#1447389280782782465>\n"
